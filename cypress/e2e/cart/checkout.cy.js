@@ -17,10 +17,12 @@ describe('Carrinho e Checkout - SauceDemo', () => {
     cy.get('.cart_item').should('have.length', 2);
 
     cy.get('[data-test="checkout"]').click();
-    cy.get('[data-test="firstName"]').type(this.users.checkout.firstName);
-    cy.get('[data-test="lastName"]').type(this.users.checkout.lastName);
-    cy.get('[data-test="postalCode"]').type(this.users.checkout.zipCode);
-    cy.get('[data-test="continue"]').click();
+    cy.getCheckoutData(this.users.checkout).then((checkoutData) => {
+      cy.get('[data-test="firstName"]').type(checkoutData.firstName);
+      cy.get('[data-test="lastName"]').type(checkoutData.lastName);
+      cy.get('[data-test="postalCode"]').type(checkoutData.zipCode);
+      cy.get('[data-test="continue"]').click();
+    });
 
     cy.get('.summary_subtotal_label').invoke('text').then((text) => {
       const subtotal = Number(text.replace(/[^0-9.]/g, ''));

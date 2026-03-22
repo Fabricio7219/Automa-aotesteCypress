@@ -47,10 +47,23 @@ Instale Docker Desktop no Windows ou use uma caixa de email sandbox (Mailtrap/Ma
 Copie `.env.example` para `.env` e ajuste:
 
 - `BASE_URL`
+- `USE_4DEVS`
 - `MAILHOG_API_URL`
 - `MAILHOG_TO`
 - `OTP_REGEX`
 - `SMS_MOCK_URL`
+
+## Massa dinamica com 4Devs
+
+O checkout usa dados dinamicos do 4Devs por padrao (`USE_4DEVS=true`).
+
+Se o 4Devs estiver fora do ar, o teste aplica fallback automatico para a fixture em `cypress/fixtures/users.json`.
+
+Para forcar somente fixture e evitar dependencias externas:
+
+```bash
+USE_4DEVS=false npm run cy:regression
+```
 
 ## Relatorio
 

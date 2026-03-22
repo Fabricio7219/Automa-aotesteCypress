@@ -1,0 +1,15 @@
+{
+  "validUser": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "invalidUser": {
+    "username": "locked_out_user",
+    "password": "senha_invalida"
+  },
+  "checkout": {
+    "firstName": "Fabricio",
+    "lastName": "QA",
+    "zipCode": "01001-000"
+  }
+}

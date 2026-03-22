@@ -1,0 +1,82 @@
+name: Regression Tests
+
+on:
+  schedule:
+    - cron: '0 8 * * 1-5'  # Segunda a sexta, 8h UTC
+  workflow_dispatch:         # Execucao manual pelo GitHub Actions UI
+
+jobs:
+  regression:
+    name: Regressao Completa (com MailHog)
+    runs-on: ubuntu-latest
+
+    services:
+      mailhog:
+        image: mailhog/mailhog
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Aguardar MailHog estar pronto
+        run: |
+          echo "Aguardando MailHog..."
+          for i in {1..10}; do
+            curl -sf http://localhost:8025/api/v2/messages && break || sleep 2
+          done
+
+      - name: Executar Regressao Completa
+        run: npm run cy:regression
+        env:
+          BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+          MAILHOG_API_URL: http://localhost:8025/api/v2/messages
+          MAILHOG_TO: qa.teste@example.com
+          OTP_REGEX: \b\d{6}\b
+
+      - name: Upload relatorio HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report-${{ github.run_number }}
+          path: cypress/reports/html/
+          retention-days: 30
+
+      - name: Upload videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-videos-${{ github.run_number }}
+          path: cypress/videos/
+          retention-days: 15
+
+      - name: Upload screenshots de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-screenshots-${{ github.run_number }}
+          path: cypress/screenshots/
+          retention-days: 15
+
+      - name: Resumo no Summary do GitHub
+        if: always()
+        run: |
+          echo "## QA Automation - Resultado da Regressao" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Run:** #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Data:** $(date -u '+%d/%m/%Y %H:%M UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "> Relatorio HTML disponivel nos Artifacts desta execucao." >> $GITHUB_STEP_SUMMARY

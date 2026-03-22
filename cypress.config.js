@@ -5,9 +5,11 @@ require('dotenv').config();
 module.exports = defineConfig({
   allowCypressEnv: true,
   env: {
+    USE_4DEVS: process.env.USE_4DEVS !== 'false',
     MAILHOG_API_URL: process.env.MAILHOG_API_URL || 'http://localhost:8025/api/v2/messages',
     MAILHOG_TO: process.env.MAILHOG_TO || 'qa.teste@example.com',
-    OTP_REGEX: process.env.OTP_REGEX || '\\b\\d{6}\\b'
+    OTP_REGEX: process.env.OTP_REGEX || '\\b\\d{6}\\b',
+    SMS_MOCK_URL: process.env.SMS_MOCK_URL || ''
   },
   e2e: {
     baseUrl: process.env.BASE_URL || 'https://www.saucedemo.com',

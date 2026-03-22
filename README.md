@@ -42,6 +42,20 @@ npm run mailhog:down
 
 Instale Docker Desktop no Windows ou use uma caixa de email sandbox (Mailtrap/Mailosaur).
 
+## SMS Mock (OTP por SMS)
+
+Suba o mock local de SMS em outro terminal:
+
+```bash
+npm run sms:mock
+```
+
+O endpoint de validacao padrao e:
+
+```text
+http://localhost:4010/health
+```
+
 ## Variaveis de ambiente
 
 Copie `.env.example` para `.env` e ajuste:

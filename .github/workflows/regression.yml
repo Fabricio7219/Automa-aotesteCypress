@@ -37,6 +37,13 @@ jobs:
             curl -sf http://localhost:8025/api/v2/messages && break || sleep 2
           done
 
+      - name: Iniciar SMS Mock
+        run: |
+          nohup npm run sms:mock > sms-mock.log 2>&1 &
+          for i in {1..10}; do
+            curl -sf http://localhost:4010/health && break || sleep 2
+          done
+
       - name: Executar Regressao Completa
         run: npm run cy:regression
         env:
@@ -44,6 +51,7 @@ jobs:
           MAILHOG_API_URL: http://localhost:8025/api/v2/messages
           MAILHOG_TO: qa.teste@example.com
           OTP_REGEX: \b\d{6}\b
+          SMS_MOCK_URL: http://localhost:4010/health
 
       - name: Upload relatorio HTML
         if: always()
